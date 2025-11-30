@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Bách ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Heart Beat Animation */
+        .heart-beat {
+            animation: beat 1s infinite alternate;
+        }
+        @keyframes beat {
+            to { transform: scale(1.1); }
+        }
+
+        /* Floating Hearts Background */
+        .heart-bg {
+            position: absolute;
+            color: #ec4899;
+            opacity: 0.6;
+            animation: float 6s linear infinite;
+            z-index: 0;
+        }
+        @keyframes float {
+            0% { transform: translateY(110vh) scale(0); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Envelope Animation */
+        .envelope-container {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Smooth transition for the dodge button */
+        #dodgeBtn {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center relative">
+
+    <!-- Background Music Control (Simulated visual only) -->
+    <div class="absolute top-4 right-4 z-50">
+        <button onclick="toggleMusic()" class="bg-white/50 backdrop-blur-sm p-3 rounded-full text-pink-600 hover:bg-white transition shadow-md">
+            <i id="musicIcon" class="fa-solid fa-music"></i>
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="envelope-container w-full max-w-md h-[500px] m-4 relative z-10">
+        <div id="card" class="card-inner relative w-full h-full">
+            
+            <!-- Front of Card -->
+            <div class="card-front bg-white shadow-2xl flex flex-col items-center justify-center p-8 text-center border-4 border-pink-100">
+                <div class="text-6xl text-pink-500 mb-6 heart-beat">
+                    ❤️
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Gửi Bách</h1>
+                <p class="text-gray-500 mb-8">Có một điều tớ muốn nói...</p>
+                
+                <button onclick="flipCard()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 hover:shadow-xl">
+                    Mở ra xem nè! 💌
+                </button>
+            </div>
+
+            <!-- Back of Card (The Message) -->
+            <div class="card-back bg-gradient-to-br from-pink-50 to-white shadow-2xl flex flex-col items-center justify-center p-8 text-center border-4 border-pink-200 relative overflow-hidden">
+                <!-- Decorations -->
+                <i class="fa-solid fa-heart text-pink-200 absolute top-4 left-4 text-4xl transform -rotate-12"></i>
+                <i class="fa-solid fa-heart text-pink-200 absolute bottom-4 right-4 text-4xl transform rotate-12"></i>
+
+                <h2 class="font-pacifico text-4xl text-rose-600 mb-4">I Love You, Bách!</h2>
+                
+                <div class="bg-white/60 backdrop-blur-sm p-4 rounded-xl mb-6 w-full">
+                    <p id="typingText" class="text-gray-700 font-medium text-lg min-h-[80px] leading-relaxed">
+                        <!-- Text will be typed here by JS -->
+                    </p>
+                </div>
+
+                <div class="flex gap-4 items-center justify-center w-full">
+                    <!-- Đã đổi hàm onclick từ rainHearts() sang showFunnyMessage() -->
+                    <button onclick="showFunnyMessage()" class="bg-rose-500 hover:bg-rose-600 text-white p-3 px-6 rounded-full shadow-lg transition transform active:scale-90 font-bold">
+                        <i class="fa-solid fa-heart"></i> Yêu lắm
+                    </button>
+                    
+                    <!-- Nút Chê "Né Chuột" -->
+                    <button id="dodgeBtn" class="bg-gray-400 text-white p-3 px-6 rounded-full shadow-lg font-bold cursor-pointer">
+                        Chê 😝
+                    </button>
+                </div>
+                
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        // Floating Hearts Background Logic
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = Math.random() < 0.5 ? '❤️' : '💖';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+        setInterval(createHeart, 300);
+
+        // Card Flip & Typing Effect
+        const card = document.getElementById('card');
+        const typingTextElement = document.getElementById('typingText');
+        const message = "Cảm ơn Bách vì đã luôn ở bên cạnh tớ. Thế giới của tớ trở nên ngọt ngào hơn rất nhiều từ khi có cậu. Yêu Bách nhiều lắm! 🥰";
+        let isFlipped = false;
+        let typingTimeout;
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            card.classList.toggle('flipped');
+
+            if (isFlipped) {
+                // Reset text and start typing
+                typingTextElement.innerHTML = '';
+                typingTextElement.className = "text-gray-700 font-medium text-lg min-h-[80px] leading-relaxed"; // Reset style về mặc định
+                clearTimeout(typingTimeout);
+                typeWriter(0);
+                rainHearts(); // Trigger hearts when opened
+                
+                // Reset nút Chê về vị trí cũ
+                const dodgeBtn = document.getElementById('dodgeBtn');
+                dodgeBtn.style.position = 'static';
+            }
+        }
+
+        function typeWriter(i) {
+            if (i < message.length) {
+                typingTextElement.innerHTML += message.charAt(i);
+                typingTimeout = setTimeout(() => typeWriter(i + 1), 50);
+            }
+        }
+
+        // Hàm mới: Hiển thị nội dung "Dầu ăn"
+        function showFunnyMessage() {
+            rainHearts(); // Vẫn cho tim bay cho lãng mạn
+            
+            // Dừng hiệu ứng gõ chữ cũ nếu đang chạy dở
+            clearTimeout(typingTimeout);
+            
+            // Thay đổi nội dung ngay lập tức
+            typingTextElement.innerHTML = "Tớ mua chai dầu ăn rồi hãy chờ tớ qua... 😈";
+            
+            // Thêm chút style cho chữ nó "nguy hiểm" hơn
+            typingTextElement.className = "text-rose-600 font-bold text-xl min-h-[80px] leading-relaxed animate-pulse";
+        }
+
+        // Heart Rain Effect
+        function rainHearts() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤️';
+                    heart.style.position = 'fixed';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '-50px';
+                    heart.style.fontSize = Math.random() * 30 + 20 + 'px';
+                    heart.style.zIndex = '100';
+                    heart.style.transition = 'top 2s ease-in, opacity 2s ease-in';
+                    document.body.appendChild(heart);
+
+                    requestAnimationFrame(() => {
+                        heart.style.top = '110vh';
+                        heart.style.opacity = '0';
+                    });
+
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 100);
+            }
+        }
+
+        // Logic Nút Chê "Né Chuột"
+        const dodgeBtn = document.getElementById('dodgeBtn');
+        const cardBack = document.querySelector('.card-back');
+
+        function moveDodgeButton() {
+            const containerRect = cardBack.getBoundingClientRect();
+            const btnRect = dodgeBtn.getBoundingClientRect();
+            
+            const maxX = containerRect.width - btnRect.width - 20;
+            const maxY = containerRect.height - btnRect.height - 20;
+
+            const randomX = Math.floor(Math.random() * maxX) + 10;
+            const randomY = Math.floor(Math.random() * maxY) + 10;
+
+            dodgeBtn.style.position = 'absolute';
+            dodgeBtn.style.left = randomX + 'px';
+            dodgeBtn.style.top = randomY + 'px';
+            dodgeBtn.style.zIndex = '10';
+        }
+
+        dodgeBtn.addEventListener('mouseover', moveDodgeButton);
+        dodgeBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveDodgeButton();
+        });
+        dodgeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveDodgeButton();
+        });
+
+        // Fake Music Toggle
+        let isPlaying = false;
+        function toggleMusic() {
+            const icon = document.getElementById('musicIcon');
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                icon.classList.remove('fa-music');
+                icon.classList.add('fa-pause');
+                icon.classList.add('animate-spin');
+            } else {
+                icon.classList.add('fa-music');
+                icon.classList.remove('fa-pause');
+                icon.classList.remove('animate-spin');
+            }
+        }
+    </script>
+</body>
+</html>
